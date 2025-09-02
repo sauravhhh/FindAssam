@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Historical Monuments & Temples of Assam</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=SF+Pro+Text:ital,wght@0,400;0,600;1,400&display=swap');
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
+    Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    background: #f5f7fa;
+    color: #1c1c1e;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    display: flex; flex-direction: column; min-height: 100vh;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: saturate(180%) blur(20px);
+    box-shadow: 0 1px 10px rgba(0, 0, 0, 0.12);
+    color: #1c1c1e;
+    text-align: center;
+    padding: 18px 15px;
+    font-weight: 600;
+    font-size: 1.7rem;
+    z-index: 20;
+    border-bottom: 1px solid rgba(28, 28, 30, 0.1);
+  }
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: 680px;
+    margin: 20px auto 120px auto;
+    padding: 0 15px;
+  }
+  label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 1.15rem;
+    color: #3c3c4399;
+  }
+  select {
+    width: 100%;
+    padding: 14px 20px;
+    font-size: 1rem;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.6);
+    border: 1.5px solid rgba(60, 60, 67, 0.2);
+    outline: none;
+    box-shadow: 0 1px 1.5px rgba(60, 60, 67, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+    -webkit-backdrop-filter: saturate(180%) blur(15px);
+    backdrop-filter: saturate(180%) blur(15px);
+    color: #1c1c1e;
+    transition: border-color 0.3s ease;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+  }
+  select:focus {
+    border-color: #007aff;
+    box-shadow: 0 0 8px rgba(0, 122, 255, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.8);
+  }
+  .info-box {
+    margin-top: 30px;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 25px;
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.12);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 25px 30px;
+    color: #1c1c1e;
+  }
+  h2 {
+    margin-top: 0;
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: #000;
+  }
+  #monumentImage {
+    display: block;
+    width: 100%;
+    max-width: 650px;
+    height: auto;
+    margin: 20px auto 0 auto;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    object-fit: contain;
+  }
+  #map {
+    width: 100%;
+    height: 320px;
+    border-radius: 25px;
+    margin: 35px auto 50px auto;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+  }
+  footer {
+    position: fixed;
+    bottom: 35px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: #888;
+    font-weight: 600;
+    font-size: 1rem;
+    user-select: none;
+    pointer-events: none;
+    font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
+    Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  }
+  .leaflet-control-zoom, .leaflet-control-attribution {
+    background: rgba(255,255,255,0.8) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important;
+  }
+  @media (max-width: 480px) {
+    header { font-size: 1.4rem; padding: 15px 10px; }
+    select { padding: 12px 15px; font-size: 1rem; }
+    .info-box { padding: 20px 20px; }
+    #map { height: 280px; }
+    footer { font-size: 0.9rem; bottom: 25px; }
+  }
+</style>
+</head>
+<body>
+<header>Historical Monuments & Temples of Assam</header>
+<main>
+  <label for="monumentSelect">Select a Monument or Temple:</label>
+  <select id="monumentSelect" aria-label="Select historical monument or temple of Assam">
+    <option value="">-- Choose a Location --</option>
+    <option value="rangghar">Rang Ghar (Sivasagar)</option>
+    <option value="karengghar">Kareng Ghar (Garhgaon Royal Palace)</option>
+    <option value="talatalghar">Talatal Ghar (Sivasagar)</option>
+    <option value="thowra_doul">Thowra Doul (Sivasagar)</option>
+    <option value="gaurisagar">Gaurisagar Doul and Tank (Sivasagar)</option>
+    <option value="namdang_bridge">Namdang Sila Saku Bridge (Sivasagar)</option>
+    <option value="kamakhya">Kamakhya Temple (Guwahati)</option>
+    <option value="mahabhairab">Mahabhairab Temple (Tezpur)</option>
+    <option value="mahamrityunjay">Mahamrityunjay Temple (Jorhat)</option>
+    <option value="deoshal">Deoshal Temple (North Lakhimpur)</option>
+    <option value="manikarneswar_shiva_temple">Manikarneswar Shiva Temple (Tezpur)</option>
+    <option value="basista_temple">Basistha Temple (Guwahati)</option>
+    <option value="sukreswar_temple">Sukreswar Temple (Guwahati)</option>
+    <option value="hanuman_temple_dhekiajuli">Hanuman Temple, Dhekiajuli (Sonitpur)</option>
+    <option value="ambari_excavations">Ambari Excavations (Guwahati)</option>
+    <option value="charaideo">Charaideo Maidam (Charaideo)</option>
+    <option value="surya_pahar">Surya Pahar (Goalpara)</option>
+    <option value="madankamdev">Madan Kamdev (Bongaigaon)</option>
+    <option value="patharughat">Patharughat Swaheed Minar (Darrang)</option>
+    <option value="khaspur">Khaspur Ruins (Cachar)</option>
+    <option value="ujan_garh">Ujan Garh (Goalpara)</option>
+    <option value="surjapahar">Surjapahar (Tinsukia)</option>
+    <option value="jugra_hills">Jugra Hills (Dhemaji)</option>
+    <option value="mypadung_buddhist_site">Mypadung Buddhist Site (Jorhat)</option>
+  </select>
+  <div id="monumentInfo" class="info-box" style="display:none;">
+    <h2 id="monumentName"></h2>
+    <p><strong>Location:</strong> <span id="monumentLocation"></span></p>
+    <p><strong>District:</strong> <span id="monumentDistrict"></span></p>
+    <p><strong>History & Description:</strong></p>
+    <p id="monumentHistory"></p>
+    <img id="monumentImage" alt="Monument / Temple Photo" />
+  </div>
+  <div id="map"></div>
+</main>
+<footer>Made with ❤️ by sauravhhh</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const monuments = {
+    rangghar: {
+      name: "Rang Ghar",
+      location: "Sivasagar, Assam",
+      district: "Sivasagar",
+      history: "Rang Ghar is one of Asia's oldest surviving amphitheaters, built in 1746 by Ahom ruler Swargadeo Rudra Singha. It served as a royal sports pavilion for watching games and buffalo fights, and was an entertainment hub during festivals like Rongali Bihu.",
+      lat: 26.9931,
+      lon: 94.6415,
+      image: "https://upload.wikimedia.org/wikipedia/commons/f/fd/Rang_Ghar%2C_Sivasagar.JPG"
+    },
+    karengghar: {
+      name: "Kareng Ghar (Garhgaon Royal Palace)",
+      location: "Sivasagar, Assam",
+      district: "Sivasagar",
+      history: "Kareng Ghar was the seven-storied royal palace and administrative center of the Ahom Kings built as a fortress and residence. It features underground floors and majestic architecture symbolizing Ahom power.",
+      lat: 26.9935,
+      lon: 94.6461,
+      image: "https://upload.wikimedia.org/wikipedia/commons/c/c5/Kareng_Ghar.JPG"
+    },
+    talatalghar: {
+      name: "Talatal Ghar",
+      location: "Sivasagar, Assam",
+      district: "Sivasagar",
+      history: "The Talatal Ghar is an 18th century palace and military base near Sivasagar, constructed with tunnels and underground floors that served strategic defensive purposes for the Ahom kingdom.",
+      lat: 26.9922,
+      lon: 94.6423,
+      image: "https://upload.wikimedia.org/wikipedia/commons/7/7a/Talatal_Ghar_%28side_view%29%2C_Sibsagar_-_Assam_-_India.jpg"
+    },
+    thowra_doul: {
+      name: "Thowra Doul",
+      location: "Sivasagar, Assam",
+      district: "Sivasagar",
+      history: "Built during Swargadeo Gadadhar Singha’s reign, Thowra Doul is a temple representing the gold and silver craftsmanship of the Chutia clan.",
+      lat: 26.9824,
+      lon: 94.6467,
+      image: "https://upload.wikimedia.org/wikipedia/commons/f/f6/Thowra_Doul_-_panoramio.jpg"
+    },
+    gaurisagar: {
+      name: "Gaurisagar Doul and Tank",
+      location: "Sagolia, Assam",
+      district: "Sivasagar",
+      history: "Built in the 18th century by Queen Phuleswari, Gaurisagar Tank is surrounded by three temples. The Devi Doul is famed for its sandstone sculptures and attracts migratory birds in winter.",
+      lat: 26.9749,
+      lon: 94.6268,
+      image: "https://upload.wikimedia.org/wikipedia/commons/2/2c/Gaurisagar_Doul_%26_Tank.jpg"
+    },
+    namdang_bridge: {
+      name: "Namdang Sila Saku Bridge",
+      location: "Sivasagar, Assam",
+      district: "Sivasagar",
+      history: "Built in 1703 with six culverts to cross the Namdang River, this solid rock bridge is a marvel of engineering of its time and carries Assam's trunk road.",
+      lat: 26.9761,
+      lon: 94.7244,
+      image: "https://upload.wikimedia.org/wikipedia/commons/a/a3/Namdang_Bridge.jpg"
+    },
+    kamakhya: {
+      name: "Kamakhya Temple",
+      location: "Guwahati, Assam",
+      district: "Kamrup Metropolitan",
+      history: "Kamakhya Temple is a significant Hindu temple dedicated to Goddess Kamakhya, representing fertility and power. It is an important Shakti Peetha and hosts the annual Ambubachi Mela festival.",
+      lat: 26.1642,
+      lon: 91.7181,
+      image: "https://upload.wikimedia.org/wikipedia/commons/f/f9/Kamakhya_Temple_Guwahati_Assam.JPG"
+    },
+    mahabhairab: {
+      name: "Mahabhairab Temple",
+      location: "Tezpur, Assam",
+      district: "Sonitpur",
+      history: "Mahabhairab Temple is an ancient Shiva temple in Tezpur featuring distinctive sculptures and historic importance in local culture.",
+      lat: 26.6338,
+      lon: 92.7998,
+      image: "https://upload.wikimedia.org/wikipedia/commons/d/d1/Mahabhairav_Temple%2C_Tezpur.jpg"
+    },
+    mahamrityunjay: {
+      name: "Mahamrityunjay Temple",
+      location: "Jorhat, Assam",
+      district: "Jorhat",
+      history: "Mahamrityunjay Temple is a revered Shiva temple in Jorhat known for its religious festivals and rituals.",
+      lat: 26.7448,
+      lon: 94.2038,
+      image: "https://upload.wikimedia.org/wikipedia/commons/f/f0/Jorhat_Siva_Temple.jpg"
+    },
+    deoshal: {
+      name: "Deoshal Temple",
+      location: "North Lakhimpur, Assam",
+      district: "Lakhimpur",
+      history: "Deoshal Temple is a prominent Shiva temple attracting devotees especially during religious festivals.",
+      lat: 27.2331,
+      lon: 94.1140,
+      image: "https://upload.wikimedia.org/wikipedia/commons/c/c9/Deoshal_North_Lakhimpur.JPG"
+    },
+    manikarneswar_shiva_temple: {
+      name: "Manikarneswar Shiva Temple",
+      location: "Tezpur, Assam",
+      district: "Sonitpur",
+      history: "Ancient temple dedicated to Lord Shiva with rich cultural significance in Tezpur.",
+      lat: 26.6429,
+      lon: 92.7885,
+      image: "https://upload.wikimedia.org/wikipedia/commons/8/8d/Manikarneswar_Temple_tezpur_Assam.JPG"
+    },
+    basista_temple: {
+      name: "Basistha Temple",
+      location: "Guwahati, Assam",
+      district: "Kamrup Metropolitan",
+      history: "Ancient temple dedicated to sage Basistha, featuring historic architecture and panoramic views.",
+      lat: 26.0524,
+      lon: 91.7448,
+      image: "https://upload.wikimedia.org/wikipedia/commons/8/82/Basistha_temple_15.JPG"
+    },
+    sukreswar_temple: {
+      name: "Sukreswar Temple",
+      location: "Guwahati, Assam",
+      district: "Kamrup Metropolitan",
+      history: "One of the oldest Shiva temples in Guwahati, built on Brahmaputra riverbanks.",
+      lat: 26.1667,
+      lon: 91.7332,
+      image: "https://upload.wikimedia.org/wikipedia/commons/a/a7/Sukreswar_temple.jpg"
+    },
+    hanuman_temple_dhekiajuli: {
+      name: "Hanuman Temple, Dhekiajuli",
+      location: "Dhekiajuli, Assam",
+      district: "Sonitpur",
+      history: "Historic temple dedicated to Lord Hanuman, a revered religious site.",
+      lat: 26.9780,
+      lon: 92.8576,
+      image: "https://upload.wikimedia.org/wikipedia/commons/d/d5/Hanuman_temple_dhekiajuli_assam.jpg"
+    },
+    ambari_excavations: {
+      name: "Ambari Excavations",
+      location: "Guwahati, Assam",
+      district: "Kamrup Metropolitan",
+      history: "Archaeological remains of ancient city and palace structures revealing details of ancient Assamese civilization.",
+      lat: 26.1938,
+      lon: 91.7267,
+      image: "https://upload.wikimedia.org/wikipedia/commons/8/8d/Ambari_Excavation_Guwahati_Assam_India_01.jpg"
+    },
+    charaideo: {
+      name: "Charaideo Maidam",
+      location: "Charaideo, Assam",
+      district: "Charaideo",
+      history: "Burial place of Ahom kings and queens with pyramid-like maidams.",
+      lat: 27.1454,
+      lon: 94.0953,
+      image: "https://upload.wikimedia.org/wikipedia/commons/f/fe/Charaideo_maidam.jpg"
+    },
+    surya_pahar: {
+      name: "Surya Pahar",
+      location: "Goalpara, Assam",
+      district: "Goalpara",
+      history: "Archaeological site with rock carvings, sculptures, important for Hindu and Buddhist history.",
+      lat: 26.1072,
+      lon: 90.6192,
+      image: "https://upload.wikimedia.org/wikipedia/commons/7/74/IMAG0590.jpg"
+    },
+    madankamdev: {
+      name: "Madan Kamdev",
+      location: "Bongaigaon, Assam",
+      district: "Bongaigaon",
+      history: "Khajuraho-like ruins with erotic sculptures from medieval Kamarupa kingdom.",
+      lat: 26.4800,
+      lon: 90.6691,
+      image: "https://upload.wikimedia.org/wikipedia/commons/f/f6/Madan_Kamdev_Temple.jpg"
+    },
+    patharughat: {
+      name: "Patharughat Swaheed Minar",
+      location: "Darrang, Assam",
+      district: "Darrang",
+      history: "Monument commemorating 1894 peasants' uprising against British taxation.",
+      lat: 26.3697,
+      lon: 92.0220,
+      image: "https://upload.wikimedia.org/wikipedia/commons/b/bd/Patharughat_Swahid_Minar_-_Assam.JPG"
+    },
+    khaspur: {
+      name: "Khaspur Ruins",
+      location: "Silchar, Assam",
+      district: "Cachar",
+      history: "Ruins of Dimasa kingdom with temples and ornate gates.",
+      lat: 24.8279,
+      lon: 92.7899,
+      image: "https://upload.wikimedia.org/wikipedia/commons/d/da/Khaspur_King_Temple.jpg"
+    },
+    ujan_garh: {
+      name: "Ujan Garh",
+      location: "Goalpara, Assam",
+      district: "Goalpara",
+      history: "Archaeological site from Kamrup kingdom.",
+      lat: 26.1930,
+      lon: 90.6174,
+      image: "https://upload.wikimedia.org/wikipedia/commons/3/3b/Goalpara_ancient_remains.jpg"
+    },
+    surjapahar: {
+      name: "Surjapahar",
+      location: "Tinsukia, Assam",
+      district: "Tinsukia",
+      history: "Archaeological relics and ancient caves with inscriptions.",
+      lat: 27.4896,
+      lon: 95.3753,
+      image: "https://upload.wikimedia.org/wikipedia/commons/7/7f/Surjapahar_hill_near_Tinsukia_Assam_India.jpg"
+    },
+    jugra_hills: {
+      name: "Jugra Hills",
+      location: "Dhemaji, Assam",
+      district: "Dhemaji",
+      history: "Known for historic hillocks and prehistoric archaeological significance.",
+      lat: 27.5820,
+      lon: 94.8933,
+      image: "https://upload.wikimedia.org/wikipedia/commons/0/0c/Jugra_Hills_Assam.JPG"
+    },
+    mypadung_buddhist_site: {
+      name: "Mypadung Buddhist Site",
+      location: "Jorhat, Assam",
+      district: "Jorhat",
+      history: "Ancient Buddhist archaeological site depicting Assam’s Buddhist heritage.",
+      lat: 26.7491,
+      lon: 94.2223,
+      image: "https://upload.wikimedia.org/wikipedia/commons/e/e3/Ashoka_pillar_in_Assi_Buddhist_Mypadung_Ecavation_assam.jpg"
+    }
+  };
+
+  let map = L.map('map').setView([26.2006, 92.9376], 7);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 18,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  let marker;
+
+  function updateMonumentInfo(monument) {
+    if(marker) {
+      map.removeLayer(marker);
+      marker = null;
+    }
+    const infoBox = document.getElementById('monumentInfo');
+    const imageEl = document.getElementById('monumentImage');
+
+    if(!monument) {
+      infoBox.style.display = 'none';
+      imageEl.style.display = 'none';
+      return;
+    }
+
+    document.getElementById('monumentName').textContent = monument.name;
+    document.getElementById('monumentLocation').textContent = monument.location;
+    document.getElementById('monumentDistrict').textContent = monument.district;
+    document.getElementById('monumentHistory').textContent = monument.history;
+
+    if(monument.image) {
+      imageEl.src = monument.image;
+      imageEl.alt = `${monument.name} Image`;
+      imageEl.style.display = 'block';
+    } else {
+      imageEl.style.display = 'none';
+    }
+
+    infoBox.style.display = 'block';
+
+    map.setView([monument.lat, monument.lon], 14);
+    marker = L.marker([monument.lat, monument.lon]).addTo(map).bindPopup(monument.name).openPopup();
+  }
+
+  const selectEl = document.getElementById('monumentSelect');
+  selectEl.addEventListener('change', function() {
+    const selectedValue = this.value;
+    if(selectedValue && monuments[selectedValue]) {
+      updateMonumentInfo(monuments[selectedValue]);
+    } else {
+      updateMonumentInfo(null);
+    }
+  });
+</script>
+
+</body>
+</html>
